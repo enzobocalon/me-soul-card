@@ -19,6 +19,7 @@
     "pprovider.PatternProviderLogicMixin",
     "pprovider.PatternProviderMenuMixin",
     "pprovider.PatternProviderPartMixin",
+    "pprovider.PatternProviderSlotValidationMixin",
     "upgradeable.UpgradeableMenuMixin"
   ],
   "injectors": {

@@ -152,19 +152,6 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public boolean isValidForSlot(Slot slot, ItemStack stack) {
-        if (slot == this.meSoulCard$soulUpgradeSlot) {
-            return stack.is(Registration.SOUL_CARD.get());
-        }
-
-        if (stack.is(Registration.SOUL_CARD.get()) && this.getSlotSemantic(slot) == SlotSemantics.UPGRADE) {
-            return false;
-        }
-
-        return super.isValidForSlot(slot, stack);
-    }
-
-    @Override
     protected List<Slot> getQuickMoveDestinationSlots(ItemStack stackToMove, boolean fromPlayerSide) {
         var slots = super.getQuickMoveDestinationSlots(stackToMove, fromPlayerSide);
 
