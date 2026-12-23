@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.134'
+    id 'net.neoforged.moddev' version '2.0.141'
     id 'idea'
 }
 
@@ -25,25 +25,22 @@ repositories {
     }
 
     maven {
-        url "https://cursemaven.com"
+        url = "https://cursemaven.com"
     }
 }
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
-// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Mojang ships Java 25 to end users in 26.1.2, so mods should target Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
+
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -72,8 +69,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
-        data {
-            data()
+        clientData {
+            clientData()
 
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
             // gameDirectory = project.file('run-data')
@@ -120,25 +117,26 @@ configurations {
 }
 
 dependencies {
-    implementation("org.appliedenergistics:appliedenergistics2:${ae2_version}")
+    implementation("maven.modrinth:ae2:${ae2_version}")
     implementation("maven.modrinth:industrial-foregoing:${industrial_foregoing_version}")
     implementation("maven.modrinth:industrial-foregoing-souls:${industrial_foregoing_souls_version}")
     implementation("maven.modrinth:titanium:${titanium_version}")
     implementation("curse.maven:soulplied-energistics-1143614:${soulplied_energistics_version}")
 
-    compileOnly "org.appliedenergistics:guideme:${guideme_version}:api"
-    runtimeOnly "org.appliedenergistics:guideme:${guideme_version}"
-
-    implementation("maven.modrinth:expanded-ae:${expanded_ae_version}")
-    implementation("maven.modrinth:extended-ae:${extended_ae_version}")
-    implementation("maven.modrinth:advancedae:${advanced_ae_version}")
-    implementation("curse.maven:applied-flux-965012:${app_flux_version}")
-    implementation("io.github.pedroksl:ae2addonlib:${ae2addonlib_version}")
-
-//    compileOnly("maven.modrinth:expanded-ae:${expanded_ae_version}")
-//    compileOnly("maven.modrinth:extended-ae:${extended_ae_version}")
-//    compileOnly("maven.modrinth:advancedae:${advanced_ae_version}")
-//    compileOnly("curse.maven:applied-flux-965012:${app_flux_version}")
+    runtimeOnly "maven.modrinth:guideme:${guideme_version}"
+    compileOnly "curse.maven:applied-flux-965012:${app_flux_version}"
+    if (providers.gradleProperty('addons').isPresent()) {
+        localRuntime "maven.modrinth:extended-ae:${extended_ae_version}"
+        localRuntime "maven.modrinth:advancedae:${advanced_ae_version}"
+        localRuntime "curse.maven:applied-flux-965012:${app_flux_version}"
+        localRuntime "maven.modrinth:applied-energistics-2-wireless-terminals:zMscYrVW"
+        localRuntime "maven.modrinth:glodium:26.1-1.2-neoforge"
+        localRuntime "maven.modrinth:geckolib:1MNDO4Vd"
+    }
+    compileOnly "maven.modrinth:extended-ae:${extended_ae_version}"
+    compileOnly "maven.modrinth:advancedae:${advanced_ae_version}"
+    // AdvancedAE bundles this library at runtime.
+    compileOnly("io.github.pedroksl:ae2addonlib:${ae2addonlib_version}") { transitive = false }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -181,47 +179,18 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = "file://${project.projectDir}/repo"
         }
     }
 }
 
-processResources {
-    def replaceProperties = [
-            minecraft_version: minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version: neo_version,
-            loader_version_range: loader_version_range,
-            mod_id: mod_id,
-            mod_name: mod_name,
-            mod_license: mod_license,
-            mod_version: mod_version,
-            mod_authors: mod_authors,
-            mod_description: mod_description,
-            ae2_version : ae2_version,
-            soulplied_energistics_version: soulplied_energistics_version_build,
-            industrial_foregoing_version: industrial_foregoing_version,
-            industrial_foregoing_souls_mod_version: industrial_foregoing_souls_mod_version,
-            titanium_mod_version: titanium_mod_version
-    ]
-
-    inputs.properties replaceProperties
-
-    exclude '**/*.psd'
-
-    filesMatching(['META-INF/neoforge.mods.toml']) {
-        expand replaceProperties
-    }
-}
+processResources { exclude '**/*.psd' }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.encoding = 'UTF-8'
 }
 
-// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
-    }
+if (providers.gradleProperty('smoke').isPresent()) {
+    sourceSets.main.java.srcDir 'src/smoke/java'
 }
+tasks.named('jar') { exclude 'com/mesoulcard/smoke/**' }

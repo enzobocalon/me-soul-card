@@ -1,17 +1,17 @@
 package com.mesoulcard.widgets;
 
-import appeng.client.gui.Icon;
+import appeng.client.gui.style.Blitter;
 import appeng.client.gui.widgets.ITooltip;
-import net.minecraft.client.gui.GuiGraphics;
+import appeng.util.Icon;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-
-import javax.annotation.Nullable;
-import java.util.Collections;
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class SCIconButton extends Button implements ITooltip {
     public SCIconButton(OnPress onPress) {
@@ -19,7 +19,7 @@ public abstract class SCIconButton extends Button implements ITooltip {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
             var icon = this.getIcon();
             var item = getItemOverlay();
@@ -29,15 +29,14 @@ public abstract class SCIconButton extends Button implements ITooltip {
             Icon bgIcon = isHovered() ? Icon.TOOLBAR_BUTTON_BACKGROUND_HOVER
                     : isFocused() ? Icon.TOOLBAR_BUTTON_BACKGROUND_FOCUS : Icon.TOOLBAR_BUTTON_BACKGROUND;
 
-            bgIcon.getBlitter()
+            Blitter.icon(bgIcon)
                     .dest(getX() - 1, getY() + yOffset, 18, 20)
-                    .zOffset(2)
                     .blit(guiGraphics);
 
             if (item != null) {
-                guiGraphics.renderItem(new ItemStack(item), getX(), getY() + 1 + yOffset, 0, 3);
+                guiGraphics.item(new ItemStack(item), getX(), getY() + 1 + yOffset);
             } else if (icon != null) {
-                icon.getBlitter().dest(getX(), getY() + 1 + yOffset).zOffset(3).blit(guiGraphics);
+                icon.getBlitter().dest(getX(), getY() + 1 + yOffset).blit(guiGraphics);
             }
         }
     }

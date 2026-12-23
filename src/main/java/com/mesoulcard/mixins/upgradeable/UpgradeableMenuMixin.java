@@ -28,7 +28,7 @@ public abstract class UpgradeableMenuMixin extends AEBaseMenu implements IAccele
 
     @Inject(method = "broadcastChanges", at = @At("TAIL"))
     private void broadcastChanges(CallbackInfo ci) {
-        if (!this.getPlayer().level().isClientSide) {
+        if (!this.getPlayer().level().isClientSide()) {
             if (this.getPlayer() instanceof ServerPlayer serverPlayer) {
                 this.meSoulCard$syncClientState(serverPlayer);
             }

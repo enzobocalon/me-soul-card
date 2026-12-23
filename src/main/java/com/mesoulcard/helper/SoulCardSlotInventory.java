@@ -4,10 +4,8 @@ import appeng.api.inventories.BaseInternalInventory;
 import appeng.api.upgrades.IUpgradeInventory;
 import com.mesoulcard.core.ModConstants;
 import com.mesoulcard.core.Registration;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -37,38 +35,27 @@ public class SoulCardSlotInventory extends BaseInternalInventory implements IUpg
     }
 
     @Override
-    public void readFromNBT(CompoundTag data, String subtag, HolderLookup.Provider registries) {
+    public void readFromNBT(ValueInput data, String subtag) {
+        // Preserve the original list of item compounds and the Slot field.
         this.stack = ItemStack.EMPTY;
-
-        if (!data.contains(subtag, Tag.TAG_LIST)) {
-            return;
-        }
-
-        var tagList = data.getList(subtag, Tag.TAG_COMPOUND);
-        for (var itemTag : tagList) {
-            var itemCompound = (CompoundTag) itemTag;
-            if (itemCompound.getInt("Slot") == 0) {
-                this.stack = ItemStack.parseOptional(registries, itemCompound);
-                if (!this.stack.isEmpty()) {
-                    this.stack.setCount(Math.min(this.stack.getCount(), this.getSlotLimit(0)));
+        for (var entry : data.childrenListOrEmpty(subtag)) {
+            if (entry.getIntOr("Slot", -1) == 0) {
+                var saved = entry.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY);
+                if (isItemValid(0, saved)) {
+                    this.stack = saved.copyWithCount(getSlotLimit(0));
                 }
-                return;
+                break;
             }
         }
     }
 
     @Override
-    public void writeToNBT(CompoundTag data, String subtag, HolderLookup.Provider registries) {
-        if (this.stack.isEmpty()) {
-            data.remove(subtag);
-            return;
+    public void writeToNBT(ValueOutput data, String subtag) {
+        if (!this.stack.isEmpty()) {
+            var entry = data.childrenList(subtag).addChild();
+            entry.putInt("Slot", 0);
+            entry.store(ItemStack.MAP_CODEC, this.stack);
         }
-
-        var items = new ListTag();
-        var itemTag = new CompoundTag();
-        itemTag.putInt("Slot", 0);
-        items.add(this.stack.save(registries, itemTag));
-        data.put(subtag, items);
     }
 
     @Override

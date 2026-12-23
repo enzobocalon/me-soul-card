@@ -15,6 +15,8 @@ import com.mesoulcard.common.interfaces.IPatternProviderSoulSlotMenu;
 import com.mesoulcard.common.interfaces.IUpgradableMenu;
 import com.mesoulcard.core.ModConstants;
 import com.mesoulcard.core.Registration;
+import com.mesoulcard.helper.ModCompatHelper;
+import java.util.List;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -25,10 +27,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 /*
 * Handles Soul Slot in PP Menu
@@ -51,10 +52,14 @@ public abstract class PatternProviderCompatMenuMixin extends AEBaseMenu
         super(menuType, id, playerInventory, host);
     }
 
-    @Inject(method = "<init>(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lappeng/helpers/patternprovider/PatternProviderLogicHost;)V", at = @At("TAIL"))
+    @Inject(target = @Desc(value = "<init>", args = {
+            MenuType.class, int.class, Inventory.class, PatternProviderLogicHost.class
+    }), at = @At("TAIL"))
     private void meSoulCard$addSoulSlot(MenuType<?> menuType, int id, Inventory playerInventory, PatternProviderLogicHost host,
             CallbackInfo ci) {
-        this.meSoulCard$toolbox = new ToolboxMenu(this);
+        if (!ModCompatHelper.hasCompatModsLoaded()) {
+            this.meSoulCard$toolbox = new ToolboxMenu(this);
+        }
         if (!(host instanceof AEBasePart)) {
             return;
         }
@@ -72,7 +77,7 @@ public abstract class PatternProviderCompatMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public ToolboxMenu getToolbox() {
+    public ToolboxMenu meSoulCard$getToolbox() {
         return this.meSoulCard$toolbox;
     }
 

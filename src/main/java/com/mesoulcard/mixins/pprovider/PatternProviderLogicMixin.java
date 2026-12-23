@@ -5,18 +5,19 @@ import appeng.api.upgrades.*;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.parts.AEBasePart;
+import com.mesoulcard.common.SoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributorAccessor;
-import com.mesoulcard.common.SoulDistributor;
 import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.PatternProviderSoulSlotHelper;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -30,7 +31,9 @@ public class PatternProviderLogicMixin implements IUpgradeableObject, ISoulDistr
     @Unique
     private SoulDistributor meSoulCard$distributor;
 
-    @Inject(method = "<init>*", at = @At("TAIL"))
+    @Inject(target = @Desc(value = "<init>", args = {
+            IManagedGridNode.class, PatternProviderLogicHost.class, int.class
+    }), at = @At("TAIL"))
     private void init(IManagedGridNode node, PatternProviderLogicHost host, int invSize, CallbackInfo ci) {
         // Should not change the Block version of Pattern Provider. Only Parts can have Soul Distribution.
         if (host instanceof AEBasePart part) {
@@ -42,19 +45,18 @@ public class PatternProviderLogicMixin implements IUpgradeableObject, ISoulDistr
     }
 
     @Inject(method = "writeToNBT", at = @At("TAIL"), remap = false)
-    private void onSave(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+    private void onSave(ValueOutput tag, CallbackInfo ci) {
         if (this.meSoulCard$distributor != null) {
-            var distTag = new CompoundTag();
-            this.meSoulCard$distributor.writeToNBT(distTag, registries);
-            tag.put("MeSoulCard", distTag);
+            var distTag = tag.child("MeSoulCard");
+            this.meSoulCard$distributor.writeToNBT(distTag);
         }
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"), remap = false)
-    private void onLoad(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
-        if (this.meSoulCard$distributor != null && tag.contains("MeSoulCard")) {
-            var distTag = tag.getCompound("MeSoulCard");
-            this.meSoulCard$distributor.readFromNBT(distTag, registries);
+    private void onLoad(ValueInput tag, CallbackInfo ci) {
+        if (this.meSoulCard$distributor != null) {
+            var distTag = tag.childOrEmpty("MeSoulCard");
+            this.meSoulCard$distributor.readFromNBT(distTag);
         }
     }
 

@@ -14,9 +14,9 @@ A card upgrade for Applied Energistics 2 that allows you to use the Souls from t
 No more Soul Surge mess.
 
 ## Usage
-The upgrade is compatible with ME Interfaces, ME Pattern Providers, Export and Import buses.
+Use the cable-mounted versions of ME Interfaces, ME Pattern Providers, Export Buses and Import Buses.
 
-Simply insert the Me Soul Card in the upgrade slot of the machine, and it will start using Souls from the ME Network as needed.
+Insert the ME Soul Card in the upgrade slot. Use the button on the left to select a multiplier from 1x to 6x. The card draws Souls from the ME Network as needed.
 
 ## Important Information
 Each AE2 machine can tick accelerate up to 6x, just like with Soul Surges.

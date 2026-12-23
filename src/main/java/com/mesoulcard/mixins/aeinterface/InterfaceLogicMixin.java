@@ -10,14 +10,15 @@ import com.mesoulcard.common.interfaces.ISoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributorAccessor;
 import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.PatternProviderMixinHelper;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -30,19 +31,23 @@ public class InterfaceLogicMixin implements IUpgradeableObject, ISoulDistributor
     @Unique
     private SoulDistributor meSoulCard$distributor;
 
-    @Inject(method = "<init>(Lappeng/api/networking/IManagedGridNode;Lappeng/helpers/InterfaceLogicHost;Lnet/minecraft/world/item/Item;)V", at = @At("TAIL"))
+    @Inject(target = @Desc(value = "<init>", args = {
+            IManagedGridNode.class, InterfaceLogicHost.class, Item.class
+    }), at = @At("TAIL"))
     private void init3Params(IManagedGridNode gridNode, InterfaceLogicHost host, Item is, CallbackInfo ci) {
         meSoulCard$initDistributor(host);
     }
 
-    @Inject(method = "<init>(Lappeng/api/networking/IManagedGridNode;Lappeng/helpers/InterfaceLogicHost;Lnet/minecraft/world/item/Item;I)V", at = @At("TAIL"))
+    @Inject(target = @Desc(value = "<init>", args = {
+            IManagedGridNode.class, InterfaceLogicHost.class, Item.class, int.class
+    }), at = @At("TAIL"))
     private void init4Params(IManagedGridNode gridNode, InterfaceLogicHost host, Item is, int slots, CallbackInfo ci) {
         meSoulCard$initDistributor(host);
     }
 
     @Unique
     private void meSoulCard$initDistributor(InterfaceLogicHost host) {
-        if (host instanceof AEBasePart part) {
+        if (this.meSoulCard$distributor == null && host instanceof AEBasePart part) {
             this.meSoulCard$distributor = new SoulDistributor(this.mainNode,
                     () -> getUpgrades().isInstalled(Registration.SOUL_CARD.get()),
                     part);
@@ -51,19 +56,18 @@ public class InterfaceLogicMixin implements IUpgradeableObject, ISoulDistributor
     }
 
     @Inject(method = "writeToNBT", at = @At("TAIL"), remap = false)
-    private void onSave(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+    private void onSave(ValueOutput tag, CallbackInfo ci) {
         if (this.meSoulCard$distributor != null) {
-            var distTag = new CompoundTag();
-            this.meSoulCard$distributor.writeToNBT(distTag, registries);
-            tag.put("MeSoulCard", distTag);
+            var distTag = tag.child("MeSoulCard");
+            this.meSoulCard$distributor.writeToNBT(distTag);
         }
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"), remap = false)
-    private void onLoad(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
-        if (this.meSoulCard$distributor != null && tag.contains("MeSoulCard")) {
-            var distTag = tag.getCompound("MeSoulCard");
-            this.meSoulCard$distributor.readFromNBT(distTag, registries);
+    private void onLoad(ValueInput tag, CallbackInfo ci) {
+        if (this.meSoulCard$distributor != null) {
+            var distTag = tag.childOrEmpty("MeSoulCard");
+            this.meSoulCard$distributor.readFromNBT(distTag);
         }
     }
 

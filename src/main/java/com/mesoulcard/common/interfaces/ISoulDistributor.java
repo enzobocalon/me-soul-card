@@ -2,8 +2,8 @@ package com.mesoulcard.common.interfaces;
 
 import appeng.api.networking.IGridNodeService;
 import com.mesoulcard.common.SoulService;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 public interface ISoulDistributor extends IGridNodeService {
@@ -25,8 +25,8 @@ public interface ISoulDistributor extends IGridNodeService {
 
     boolean isLocked();
 
-    void writeToNBT(CompoundTag tag, HolderLookup.Provider registries);
+    void writeToNBT(ValueOutput tag);
 
-    void readFromNBT(CompoundTag tag, HolderLookup.Provider registries);
+    void readFromNBT(ValueInput tag);
 
 }

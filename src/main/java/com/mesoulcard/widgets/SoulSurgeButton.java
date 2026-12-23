@@ -2,11 +2,11 @@ package com.mesoulcard.widgets;
 
 import appeng.client.gui.widgets.ITooltip;
 import com.mesoulcard.network.payloads.AccelerationPacket;
-import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
-
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class SoulSurgeButton extends SCIconButton implements ITooltip {
     int currentMultiplier = 1;
@@ -17,14 +17,14 @@ public class SoulSurgeButton extends SCIconButton implements ITooltip {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         currentMultiplier++;
         if (currentMultiplier > 6) {
             currentMultiplier = 1;
         }
 
-        PacketDistributor.sendToServer(new AccelerationPacket(currentMultiplier));
-        super.onPress();
+        ClientPacketDistributor.sendToServer(new AccelerationPacket(currentMultiplier));
+        super.onPress(input);
     }
 
     public void setMultiplier(int multiplier) {

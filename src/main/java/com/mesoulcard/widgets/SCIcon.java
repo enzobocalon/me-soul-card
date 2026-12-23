@@ -2,7 +2,7 @@ package com.mesoulcard.widgets;
 
 import appeng.client.gui.style.Blitter;
 import com.mesoulcard.MESoulCard;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public enum SCIcon {
     ONE(0, 0),
@@ -17,7 +17,7 @@ public enum SCIcon {
     public final int width;
     public final int height;
 
-    public static final ResourceLocation TEXTURE = MESoulCard.makeId("textures/guis/states.png");
+    public static final Identifier TEXTURE = MESoulCard.makeId("textures/guis/states.png");
     public static final int TEXTURE_WIDTH = 256;
     public static final int TEXTURE_HEIGHT = 256;
 

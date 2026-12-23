@@ -24,7 +24,8 @@ public final class PatternProviderSoulSlotHelper {
         }
 
         if (target instanceof IPatternProviderSoulSlotHost soulSlotHost) {
-            return soulSlotHost.meSoulCard$getSoulUpgradeInventory().isInstalled(upgradeCard);
+            var slot = soulSlotHost.meSoulCard$getSoulUpgradeInventory();
+            return slot != null && slot.isInstalled(upgradeCard);
         }
 
         return false;

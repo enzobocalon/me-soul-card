@@ -62,8 +62,8 @@ public abstract class AdvPatternProviderScreenMixin<P extends AdvPatternProvider
             ((IStyleAccessor) style).meSoulCard$getImages().put("toolbox",
                     Blitter.texture("guis/extra_panels.png", 128, 128).src(69, 62, 59, 66));
             ((IStyleAccessor) style).meSoulCard$getWidgets().put("toolbox", ws);
-            if (upgradableMenu.getToolbox().isPresent()) {
-                this.widgets.add("toolbox", new ToolboxPanel(style, upgradableMenu.getToolbox().getName()));
+            if (upgradableMenu.meSoulCard$getToolbox().isPresent()) {
+                this.widgets.add("toolbox", new ToolboxPanel(style, upgradableMenu.meSoulCard$getToolbox().getName()));
             }
         }
     }

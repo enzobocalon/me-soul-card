@@ -21,9 +21,6 @@ public abstract class AppFluxPatternProviderScreenMixin<P extends PatternProvide
         if (screen.getMenu() instanceof IPatternProviderSoulSlotMenu menu && menu.meSoulCard$hasUpgrade(upgrade)) {
             return true;
         }
-        if (screen.getMenu() instanceof IUpgradableMenu menu) {
-            return menu.hasUpgrade(upgrade);
-        }
-        return false;
+        return screen.getMenu() instanceof IUpgradableMenu menu && menu.hasUpgrade(upgrade);
     }
 }

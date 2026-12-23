@@ -14,8 +14,8 @@ import com.mesoulcard.helper.SoulAccelerationHelper;
 import com.mesoulcard.helper.TargetInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -137,7 +137,7 @@ public class SoulDistributor implements ISoulDistributor {
         if (lastTargetPos == null) return;
 
         Level level = this.part.getLevel();
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
 
         SoulAccelerationManager.release(level, lastTargetPos, getDistributorId());
         lastTargetPos = null;
@@ -245,17 +245,13 @@ public class SoulDistributor implements ISoulDistributor {
         return null;
     }
 
-    public void writeToNBT(CompoundTag tag, HolderLookup.Provider registries) {
+    public void writeToNBT(ValueOutput tag) {
         tag.putInt("soulcard_multiplier", this.accelerationMultiplier);
         tag.putInt("soulcard_ticking_time", this.tickingTime);
     }
 
-    public void readFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("soulcard_multiplier")) {
-            this.accelerationMultiplier = normalizeMultiplier(tag.getInt("soulcard_multiplier"));
-        }
-        if (tag.contains("soulcard_ticking_time")) {
-            this.tickingTime = tag.getInt("soulcard_ticking_time");
-        }
+    public void readFromNBT(ValueInput tag) {
+        this.accelerationMultiplier = normalizeMultiplier(tag.getIntOr("soulcard_multiplier", 1));
+        this.tickingTime = tag.getIntOr("soulcard_ticking_time", 0);
     }
 }

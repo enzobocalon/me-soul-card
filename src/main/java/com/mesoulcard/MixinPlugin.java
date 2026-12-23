@@ -1,7 +1,7 @@
 package com.mesoulcard;
 
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -46,7 +46,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     private boolean isModLoaded(String modId) {
         if (ModList.get() == null) {
-            return LoadingModList.get().getMods().stream()
+            return FMLLoader.getCurrent().getLoadingModList().getMods().stream()
                     .map(ModInfo::getModId)
                     .anyMatch(modId::equals);
         } else {
@@ -60,11 +60,15 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public String getRefMapperConfig() {
-        return "";
+        return null;
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        // Applied Flux and AdvancedAE supply these implementations together.
+        if (mixinClassName.endsWith("PatternProviderLogicHostMixin") && isModLoaded("appflux")) {
+            return false;
+        }
         if (COMPAT_MIXINS.containsKey(mixinClassName)) {
             return COMPAT_MIXINS.get(mixinClassName).stream().allMatch(this::isModLoaded);
         }

@@ -1,35 +1,18 @@
 {
   "type": "industrialforegoing:dissolution_chamber",
-  "category": "misc",
   "input": [
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    },
-    {
-      "item": "ae2:advanced_card"
-    },
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    },
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    },
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    },
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    },
-    {
-      "item": "ae2:fluix_crystal"
-    },
-    {
-      "item": "industrialforegoingsouls:soul_surge"
-    }
+    "industrialforegoingsouls:soul_surge",
+    "ae2:advanced_card",
+    "industrialforegoingsouls:soul_surge",
+    "industrialforegoingsouls:soul_surge",
+    "industrialforegoingsouls:soul_surge",
+    "industrialforegoingsouls:soul_surge",
+    "ae2:fluix_crystal",
+    "industrialforegoingsouls:soul_surge"
   ],
   "inputFluid": {
     "amount": 500,
-    "fluid": "industrialforegoing:pink_slime"
+    "ingredient": "industrialforegoing:pink_slime"
   },
   "processingTime": 300,
   "output": {

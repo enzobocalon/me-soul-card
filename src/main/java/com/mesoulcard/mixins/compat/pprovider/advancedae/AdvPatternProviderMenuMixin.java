@@ -14,12 +14,14 @@ import com.mesoulcard.common.interfaces.IUpgradableMenu;
 import com.mesoulcard.core.ModConstants;
 import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.AccelerationMenuHelper;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.fml.ModList;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogic;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 import net.pedroksl.advanced_ae.gui.advpatternprovider.AdvPatternProviderMenu;
@@ -28,10 +30,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 @Mixin({ AdvPatternProviderMenu.class })
 public class AdvPatternProviderMenuMixin extends AEBaseMenu
@@ -56,10 +57,14 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
         super(menuType, id, playerInventory, host);
     }
 
-    @Inject(method = "<init>(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lnet/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogicHost;)V", at = @At("TAIL"))
+    @Inject(target = @Desc(value = "<init>", args = {
+            MenuType.class, int.class, Inventory.class, AdvPatternProviderLogicHost.class
+    }), at = @At("TAIL"))
     private void meSoulCard$addSoulSlot(MenuType<?> menuType, int id, Inventory playerInventory, AdvPatternProviderLogicHost host,
             CallbackInfo ci) {
-        this.meSoulCard$toolbox = new ToolboxMenu(this);
+        if (!ModList.get().isLoaded("appflux")) {
+            this.meSoulCard$toolbox = new ToolboxMenu(this);
+        }
         if (!(host instanceof AEBasePart)) {
             return;
         }
@@ -130,7 +135,7 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public ToolboxMenu getToolbox() {
+    public ToolboxMenu meSoulCard$getToolbox() {
         return this.meSoulCard$toolbox;
     }
 

@@ -21,7 +21,16 @@ You can disable this behaviour in configs.
 
 ### **Requirements**
 
-Needs AE2 and Soulplied Energistics to be installed.
+Minecraft 26.1.2 with Java 25 and NeoForge 26.1.2.126 or later in the 26.1.2 series.
+
+Tested dependencies include Applied Energistics 2 26.1.16-beta, GuideME 26.1.17-beta, Titanium 4.0.19, Industrial Foregoing 26.1.2-3.7.5, Industrial Foregoing Souls 1.10.7 and Soulplied Energistics 1.0.3 for 26.1.2.
+
+### Development
+
+- `./gradlew build` creates the mod in `build/libs`.
+- `./gradlew -Psmoke runGameTestServer` checks the recipe, AE2 part integration, slot filtering, persistence, furnace ticks and acceleration lock in a test world.
+- `./gradlew -Psmoke runClient` starts the client and closes it automatically after initial loading. Omit `-Psmoke` to play.
+- Add `-Paddons` to either test command to load AdvancedAE, ExtendedAE, Applied Flux and their supporting libraries. ExpandedAE has no verified build for this target.
 
 
 

@@ -1,10 +1,9 @@
 {
   "required": true,
   "package": "com.mesoulcard.mixins",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "plugin": "com.mesoulcard.MixinPlugin",
   "mixins": [
-    "MixinScreenStyle",
     "SoulSurgeBlockEntityMixin",
     "aeinterface.InterfaceLogicMixin",
     "compat.pprovider.PartExPatternProviderMixin",
@@ -29,6 +28,7 @@
     "requireAnnotations": true
   },
   "client": [
+    "MixinScreenStyle",
     "aeinterface.InterfaceScreenMixin",
     "compat.aeinterface.extendedae.GuiExInterfaceMixin",
     "compat.io.advancedae.ImportExportBusScreenMixin",

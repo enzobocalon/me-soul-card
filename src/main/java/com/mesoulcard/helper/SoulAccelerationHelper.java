@@ -35,6 +35,7 @@ public class SoulAccelerationHelper {
                 return false;
             }
 
+            @SuppressWarnings("unchecked")
             BlockEntityTicker<BlockEntity> ticker = (BlockEntityTicker<BlockEntity>) state.getTicker(level, targetingTile.getType());
 
             if (ticker != null) {
@@ -44,9 +45,9 @@ public class SoulAccelerationHelper {
                 return true;
             }
         } else if (level instanceof ServerLevel serverLevel) {
-            if (serverLevel.random.nextDouble() < ConfigSoulSurge.RANDOM_TICK_ACCELERATION_CHANCE) {
+            if (serverLevel.getRandom().nextDouble() < ConfigSoulSurge.RANDOM_TICK_ACCELERATION_CHANCE) {
                 for (int i = 0; i < (ACCELERATION_MULTIPLIER * ConfigSoulSurge.ACCELERATION_TICK); i++) {
-                    state.randomTick(serverLevel, pos, serverLevel.random);
+                    state.randomTick(serverLevel, pos, serverLevel.getRandom());
                 }
             }
             return true;

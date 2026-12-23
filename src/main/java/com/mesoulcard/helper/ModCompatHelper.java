@@ -1,8 +1,7 @@
 package com.mesoulcard.helper;
 
-import net.neoforged.fml.ModList;
-
 import java.util.List;
+import net.neoforged.fml.ModList;
 
 public class ModCompatHelper {
     private static final List<String> COMPAT_LIST = List.of("appflux", "expandedae");

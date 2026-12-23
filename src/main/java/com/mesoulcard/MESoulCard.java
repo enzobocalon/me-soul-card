@@ -3,22 +3,21 @@ package com.mesoulcard;
 import com.mesoulcard.common.SoulAccelerationManager;
 import com.mesoulcard.core.Registration;
 import com.mesoulcard.network.PacketHandler;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLLoader;
-import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
-
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import org.slf4j.Logger;
 
 @Mod(MESoulCard.MOD_ID)
 public class MESoulCard {
@@ -41,12 +40,12 @@ public class MESoulCard {
         Registration.registerServices();
     }
 
-    public static ResourceLocation makeId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier makeId(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static boolean isDevEnv() {
-        return !FMLLoader.isProduction();
+        return !FMLLoader.getCurrent().isProduction();
     }
 
     public static boolean isDebugLogEnabled() {
@@ -67,7 +66,7 @@ public class MESoulCard {
     public void onChunkUnload(ChunkEvent.Unload event) {
         // Clear locks for the unloading chunk to prevent stale cache entries
         if (!event.getLevel().isClientSide()) {
-            SoulAccelerationManager.clearChunk((net.minecraft.world.level.Level) event.getLevel(), event.getChunk().getPos());
+            SoulAccelerationManager.clearChunk((Level) event.getLevel(), event.getChunk().getPos());
         }
     }
 }
