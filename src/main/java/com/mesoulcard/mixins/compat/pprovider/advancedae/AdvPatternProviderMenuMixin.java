@@ -21,7 +21,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.fml.ModList;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogic;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 import net.pedroksl.advanced_ae.gui.advpatternprovider.AdvPatternProviderMenu;
@@ -62,9 +61,7 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     }), at = @At("TAIL"))
     private void meSoulCard$addSoulSlot(MenuType<?> menuType, int id, Inventory playerInventory, AdvPatternProviderLogicHost host,
             CallbackInfo ci) {
-        if (!ModList.get().isLoaded("appflux")) {
-            this.meSoulCard$toolbox = new ToolboxMenu(this);
-        }
+        this.meSoulCard$toolbox = new ToolboxMenu(this);
         if (!(host instanceof AEBasePart)) {
             return;
         }
@@ -132,6 +129,12 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     @Override
     public boolean meSoulCard$hasSoulSlot() {
         return this.meSoulCard$soulUpgradeSlot != null && this.meSoulCard$getSoulUpgradeInventory() != null;
+    }
+
+    // AdvancedAE implements Applied Flux's IUpgradableMenu but omits this method.
+    @Unique
+    public ToolboxMenu getToolbox() {
+        return this.meSoulCard$toolbox;
     }
 
     @Override

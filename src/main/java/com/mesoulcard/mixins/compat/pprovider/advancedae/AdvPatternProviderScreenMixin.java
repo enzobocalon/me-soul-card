@@ -46,8 +46,10 @@ public abstract class AdvPatternProviderScreenMixin<P extends AdvPatternProvider
         meSoulCard$soulHelper = new SoulSurgeScreenHelper(this);
         meSoulCard$soulHelper.init();
 
-        if (!ModList.get().isLoaded("appflux") && menu instanceof IUpgradableMenu upgradableMenu) {
-            this.widgets.add("upgrades", new UpgradesPanel(menu.getSlots(SlotSemantics.UPGRADE)));
+        if (menu instanceof IUpgradableMenu upgradableMenu) {
+            if (!ModList.get().isLoaded("appflux")) {
+                this.widgets.add("upgrades", new UpgradesPanel(menu.getSlots(SlotSemantics.UPGRADE)));
+            }
 
             var sp = new SlotPosition();
             sp.setBottom(84);

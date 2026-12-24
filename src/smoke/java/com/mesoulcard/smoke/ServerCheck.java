@@ -4,6 +4,7 @@ import appeng.core.definitions.AEParts;
 import appeng.menu.implementations.PatternProviderMenu;
 import appeng.parts.crafting.PatternProviderPart;
 import appeng.parts.misc.InterfacePart;
+import com.glodblock.github.appflux.util.helpers.IUpgradableMenu;
 import com.mesoulcard.Config;
 import com.mesoulcard.MESoulCard;
 import com.mesoulcard.common.SoulAccelerationManager;
@@ -32,6 +33,9 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.pedroksl.advanced_ae.common.definitions.AAEItems;
 import net.pedroksl.advanced_ae.common.parts.AdvPatternProviderPart;
+import net.pedroksl.advanced_ae.common.parts.SmallAdvPatternProviderPart;
+import net.pedroksl.advanced_ae.gui.advpatternprovider.AdvPatternProviderMenu;
+import net.pedroksl.advanced_ae.gui.advpatternprovider.SmallAdvPatternProviderMenu;
 
 @EventBusSubscriber(modid = MESoulCard.MOD_ID)
 public class ServerCheck {
@@ -44,7 +48,7 @@ public class ServerCheck {
 
         var level = server.overworld();
         checkRecipe(server);
-        checkDistributors();
+        checkDistributors(level);
         checkPatternProvider(level);
         checkFurnaceAcceleration(level);
 
@@ -58,13 +62,34 @@ public class ServerCheck {
         }
     }
 
-    private static void checkDistributors() {
+    private static void checkDistributors(ServerLevel level) {
         var meInterface = new InterfacePart(AEParts.INTERFACE.get());
         requireDistributor(meInterface.getInterfaceLogic());
 
         if (ModList.get().isLoaded("advanced_ae")) {
+            AdvancedAECheck.run(level);
+        }
+    }
+
+    private static class AdvancedAECheck {
+        static void run(ServerLevel level) {
             var provider = new AdvPatternProviderPart(AAEItems.ADV_PATTERN_PROVIDER.get());
             requireDistributor(provider.getLogic());
+
+            if (!ModList.get().isLoaded("appflux")) {
+                return;
+            }
+
+            var inventory = FakePlayerFactory.getMinecraft(level).getInventory();
+            var small = new SmallAdvPatternProviderPart(AAEItems.SMALL_ADV_PATTERN_PROVIDER.get());
+            checkToolbox(new AdvPatternProviderMenu(1, inventory, provider));
+            checkToolbox(new SmallAdvPatternProviderMenu(2, inventory, small));
+        }
+
+        private static void checkToolbox(AdvPatternProviderMenu menu) {
+            if (!(menu instanceof IUpgradableMenu upgrades) || upgrades.getToolbox() == null) {
+                throw new AssertionError("Missing Applied Flux toolbox on " + menu.getClass().getSimpleName());
+            }
         }
     }
 
