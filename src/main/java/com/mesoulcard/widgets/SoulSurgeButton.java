@@ -1,10 +1,12 @@
 package com.mesoulcard.widgets;
 
+import appeng.client.gui.AEBaseScreen;
 import com.mesoulcard.common.AccelerationStatus;
 import com.mesoulcard.network.payloads.AccelerationPacket;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -19,10 +21,10 @@ public class SoulSurgeButton extends SCIconButton {
 
     @Override
     public void onPress(InputWithModifiers input) {
-        currentMultiplier++;
-        if (currentMultiplier > 6) {
-            currentMultiplier = 1;
-        }
+        boolean reverse = Minecraft.getInstance().screen instanceof AEBaseScreen<?> screen
+                && screen.isHandlingRightClick();
+        int step = reverse ? -1 : 1;
+        currentMultiplier = 1 + Math.floorMod(currentMultiplier - 1 + step, 6);
 
         ClientPacketDistributor.sendToServer(new AccelerationPacket(currentMultiplier));
         super.onPress(input);
