@@ -1,6 +1,7 @@
 package com.mesoulcard.common.interfaces;
 
 import appeng.api.networking.IGridNodeService;
+import com.mesoulcard.common.AccelerationStatus;
 import com.mesoulcard.common.SoulService;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -23,7 +24,7 @@ public interface ISoulDistributor extends IGridNodeService {
 
     int getAccelerationMultiplier();
 
-    boolean isLocked();
+    AccelerationStatus getStatus();
 
     void writeToNBT(ValueOutput tag);
 

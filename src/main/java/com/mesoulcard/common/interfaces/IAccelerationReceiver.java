@@ -1,5 +1,6 @@
 package com.mesoulcard.common.interfaces;
 
+import com.mesoulcard.common.AccelerationStatus;
 import net.minecraft.server.level.ServerPlayer;
 
 public interface IAccelerationReceiver {
@@ -7,9 +8,9 @@ public interface IAccelerationReceiver {
 
     void meSoulCard$syncClientState(ServerPlayer player);
 
-    void meSoulCard$receiveClientSync(int multiplier, boolean locked);
+    void meSoulCard$receiveClientSync(int multiplier, AccelerationStatus status);
 
     int meSoulCard$getClientMultiplier();
 
-    boolean meSoulCard$getClientLockStatus();
+    AccelerationStatus meSoulCard$getClientStatus();
 }

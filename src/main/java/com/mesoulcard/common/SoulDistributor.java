@@ -7,7 +7,6 @@ import appeng.me.helpers.MachineSource;
 import appeng.parts.AEBasePart;
 import com.buuz135.industrialforegoingsouls.config.ConfigSoulSurge;
 import com.buuz135.soulplied_energistics.applied.SoulKey;
-import com.mesoulcard.Config;
 import com.mesoulcard.MESoulCard;
 import com.mesoulcard.common.interfaces.ISoulDistributor;
 import com.mesoulcard.helper.SoulAccelerationHelper;
@@ -32,6 +31,7 @@ public class SoulDistributor implements ISoulDistributor {
 
     private final IActionSource actionSource;
     private static final int SOUL_TIME = ConfigSoulSurge.SOUL_TIME;
+    private AccelerationStatus status = AccelerationStatus.IDLE;
     private int accelerationMultiplier = 1;
 
     private BlockPos lastTargetPos = null;
@@ -52,6 +52,7 @@ public class SoulDistributor implements ISoulDistributor {
 
     @Override
     public void accelerate() {
+        status = AccelerationStatus.IDLE;
         if (!hasUpgrade.getAsBoolean()) {
             releaseCurrentLock();
             tickingTime = 0;
@@ -59,13 +60,8 @@ public class SoulDistributor implements ISoulDistributor {
         }
 
         TargetInfo target = this.getTargetInfo();
-        if (target == null) {
-            releaseCurrentLock();
-            tickingTime = 0;
-            return;
-        }
-
-        if (!isValidTarget(target)) {
+        if (target == null || !isValidTarget(target)) {
+            status = AccelerationStatus.INVALID_TARGET;
             releaseCurrentLock();
             tickingTime = 0;
             return;
@@ -74,6 +70,7 @@ public class SoulDistributor implements ISoulDistributor {
         String myId = getDistributorId();
 
         if (!SoulAccelerationManager.tryAcquire(target.level(), target.pos(), myId)) {
+            status = AccelerationStatus.OCCUPIED;
             tickingTime = 0;
             return;
         }
@@ -89,6 +86,7 @@ public class SoulDistributor implements ISoulDistributor {
     private void tickAccelerate(TargetInfo target) {
         if (tickingTime <= 0) {
             if (!consumeSoulsFromNetwork()) {
+                status = AccelerationStatus.NO_SOULS;
                 releaseCurrentLock();
                 return;
             }
@@ -108,6 +106,7 @@ public class SoulDistributor implements ISoulDistributor {
                     accelerationMultiplier);
 
             if (didAccelerate) {
+                status = AccelerationStatus.ACTIVE;
                 tickingTime -= 1;
                 if (MESoulCard.isDebugLogEnabled()) {
                     ticksAccelerated++;
@@ -118,6 +117,7 @@ public class SoulDistributor implements ISoulDistributor {
                             ticksAccelerated, elapsed, elapsed / (double) ticksAccelerated);
                 }
             } else {
+                status = AccelerationStatus.INVALID_TARGET;
                 releaseCurrentLock();
                 tickingTime = 0;
             }
@@ -211,18 +211,20 @@ public class SoulDistributor implements ISoulDistributor {
                 this.service.wake(this);
             } else {
                 this.service.sleep(this);
+                status = AccelerationStatus.IDLE;
                 releaseCurrentLock();
             }
         }
     }
 
     @Override
-    public boolean isLocked() {
-        return this.lastTargetPos == null;
+    public AccelerationStatus getStatus() {
+        return isActive() ? status : AccelerationStatus.OFFLINE;
     }
 
     @Override
     public void cleanup() {
+        status = AccelerationStatus.IDLE;
         releaseCurrentLock();
     }
 

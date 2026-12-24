@@ -1,5 +1,9 @@
 {
   "item.mesoulcard.soul_card": "Soul Card",
-  "gui.mesoulcard.status.active": "Active - Accelerating target",
-  "gui.mesoulcard.status.inactive": "Inactive - Target locked by another card or insufficient souls"
+  "gui.mesoulcard.status.active": "Accelerating",
+  "gui.mesoulcard.status.idle": "Idle",
+  "gui.mesoulcard.status.no_souls": "Not enough souls",
+  "gui.mesoulcard.status.occupied": "Target in use",
+  "gui.mesoulcard.status.invalid_target": "Invalid target",
+  "gui.mesoulcard.status.offline": "Network offline"
 }

@@ -3,6 +3,7 @@ package com.mesoulcard.helper;
 import appeng.api.networking.IManagedGridNode;
 import appeng.helpers.InterfaceLogicHost;
 import appeng.parts.AEBasePart;
+import com.mesoulcard.common.AccelerationStatus;
 import com.mesoulcard.common.SoulService;
 import com.mesoulcard.common.interfaces.ISoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributorAccessor;
@@ -14,16 +15,6 @@ import org.jetbrains.annotations.Nullable;
 public final class AccelerationMenuHelper {
     private AccelerationMenuHelper() {}
 
-    public static int getMultiplier(@Nullable Object logic, @Nullable Object host) {
-        var distributor = resolveDistributor(logic, host);
-        return distributor != null ? distributor.getAccelerationMultiplier() : 1;
-    }
-
-    public static boolean isLocked(@Nullable Object logic, @Nullable Object host) {
-        var distributor = resolveDistributor(logic, host);
-        return distributor != null && distributor.isLocked();
-    }
-
     public static void setMultiplier(@Nullable Object logic, @Nullable Object host, int multiplier) {
         var distributor = resolveDistributor(logic, host);
         if (distributor != null) {
@@ -32,8 +23,11 @@ public final class AccelerationMenuHelper {
     }
 
     public static void syncClientState(ServerPlayer player, @Nullable Object logic, @Nullable Object host) {
-        PacketDistributor.sendToPlayer(player,
-                new SyncAccelerationPacket(getMultiplier(logic, host), isLocked(logic, host)));
+        var distributor = resolveDistributor(logic, host);
+        var packet = distributor == null
+                ? new SyncAccelerationPacket(1, AccelerationStatus.OFFLINE)
+                : new SyncAccelerationPacket(distributor.getAccelerationMultiplier(), distributor.getStatus());
+        PacketDistributor.sendToPlayer(player, packet);
     }
 
     @Nullable

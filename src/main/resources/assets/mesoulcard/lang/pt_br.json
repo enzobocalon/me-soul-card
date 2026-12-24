@@ -1,0 +1,9 @@
+{
+  "item.mesoulcard.soul_card": "Cartão de Almas",
+  "gui.mesoulcard.status.active": "Acelerando",
+  "gui.mesoulcard.status.idle": "Em espera",
+  "gui.mesoulcard.status.no_souls": "Faltam almas",
+  "gui.mesoulcard.status.occupied": "Alvo em uso",
+  "gui.mesoulcard.status.invalid_target": "Alvo inválido",
+  "gui.mesoulcard.status.offline": "Rede offline"
+}

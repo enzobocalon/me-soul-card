@@ -15,6 +15,7 @@ import com.mesoulcard.core.ModConstants;
 import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.AccelerationMenuHelper;
 import java.util.List;
+import com.mesoulcard.common.AccelerationStatus;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -40,7 +41,7 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     private int meSoulCard$clientMultiplier = 1;
 
     @Unique
-    private boolean meSoulCard$clientLock = false;
+    private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
 
     @Unique
     private Slot meSoulCard$soulUpgradeSlot; // slot UI layer
@@ -106,9 +107,9 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
      * Receive from server in client
      */
     @Override
-    public void meSoulCard$receiveClientSync(int multiplier, boolean locked) {
+    public void meSoulCard$receiveClientSync(int multiplier, AccelerationStatus status) {
         this.meSoulCard$clientMultiplier = multiplier;
-        this.meSoulCard$clientLock = locked;
+        this.meSoulCard$clientStatus = status;
     }
 
     @Override
@@ -117,8 +118,8 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public boolean meSoulCard$getClientLockStatus() {
-        return this.meSoulCard$clientLock;
+    public AccelerationStatus meSoulCard$getClientStatus() {
+        return this.meSoulCard$clientStatus;
     }
 
     @Override
