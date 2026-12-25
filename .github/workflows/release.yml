@@ -1,0 +1,171 @@
+name: Release
+run-name: "ME Soul Card · MC ${{ inputs.minecraft }} · ${{ inputs.destination }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version
+        default: '26.1.2'
+        type: choice
+        required: true
+        options:
+          - '1.21.1'
+          - '26.1.2'
+      destination:
+        description: Destination (build = artifact only, no publishing)
+        type: choice
+        default: build
+        required: true
+        options:
+          - build
+          - curseforge
+      version:
+        description: Mod version (leave blank to use gradle.properties)
+        type: string
+      channel:
+        description: Release type
+        type: choice
+        options: [release, beta, alpha]
+        default: release
+      changelog:
+        description: Release notes (required for publishing)
+        type: string
+      github_release:
+        description: Also create a GitHub release when publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.minecraft }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.meta.outputs.commit }}
+      version: ${{ steps.meta.outputs.version }}
+      loader: ${{ steps.target.outputs.loader }}
+    steps:
+      - name: Select source branch
+        id: target
+        env:
+          MC: ${{ inputs.minecraft }}
+        run: |
+          case "$MC" in
+            1.21.1) branch=1.21.1; java=21; loader=neoforge ;;
+            26.1.2) branch=26.1.2; java=25; loader=neoforge ;;
+            *) exit 1 ;;
+          esac
+          printf 'branch=%s\njava=%s\nloader=%s\n' "$branch" "$java" "$loader" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ steps.target.outputs.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check version and source
+        id: meta
+        env:
+          MC: ${{ inputs.minecraft }}
+          VERSION: ${{ inputs.version }}
+          DEST: ${{ inputs.destination }}
+          NOTES: ${{ inputs.changelog }}
+        run: |
+          case "$DEST" in
+            build|curseforge) ;;
+            *) echo "::error::Unsupported destination"; exit 1 ;;
+          esac
+          test "$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '\r')" = "$MC"
+          if [[ -z "$VERSION" ]]; then
+            VERSION=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          fi
+          [[ "$VERSION" =~ ^[0-9][0-9A-Za-z.+_-]{0,63}$ && "$VERSION" != *..* && "$VERSION" != *. ]]
+          if [[ "$DEST" != build ]]; then
+            [[ "$NOTES" =~ [^[:space:]] ]] || { echo "::error::Enter release notes before publishing"; exit 1; }
+            if git show-ref --verify --quiet "refs/tags/mc$MC-v$VERSION"; then
+              echo "::error::Tag mc$MC-v$VERSION already exists"
+              exit 1
+            fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.target.outputs.java }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and test
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build "-Pmod_version=$VERSION"
+          if [[ "${{ steps.target.outputs.java }}" == 25 ]]; then
+            ./gradlew -Psmoke runGameTestServer "-Pmod_version=$VERSION"
+          fi
+      - name: Select one distributable JAR
+        id: jar
+        shell: python
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          import os, pathlib, zipfile, tomllib
+          jars = [p for p in pathlib.Path("build/libs").glob("*.jar")
+                  if not p.stem.endswith(("-sources", "-javadoc", "-dev", "-slim"))]
+          if len(jars) != 1:
+              raise SystemExit(f"Expected one distributable JAR, found {jars}")
+          with zipfile.ZipFile(jars[0]) as jar:
+              path = "META-INF/${{ steps.target.outputs.loader == 'forge' && 'mods' || 'neoforge.mods' }}.toml"
+              mod = tomllib.loads(jar.read(path).decode())["mods"][0]
+              if mod["version"] != os.environ["VERSION"]:
+                  raise SystemExit(f"Unexpected version in JAR: {mod['version']}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"path={jars[0]}", file=out)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ inputs.minecraft }}
+          path: ${{ steps.jar.outputs.path }}
+          if-no-files-found: error
+
+  publish:
+    if: inputs.destination != 'build'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar-${{ inputs.minecraft }}
+          path: release
+      - name: Verify credentials
+        env:
+          DEST: ${{ inputs.destination }}
+          CF: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          test "$DEST" = curseforge && test -n "$CF" || exit 1
+      - uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          files: release/*.jar
+          name: "ME Soul Card ${{ needs.build.outputs.version }} (MC ${{ inputs.minecraft }})"
+          version: mc${{ inputs.minecraft }}-v${{ needs.build.outputs.version }}
+          version-type: ${{ inputs.channel }}
+          changelog: ${{ inputs.changelog }}
+          loaders: ${{ needs.build.outputs.loader }}
+          game-versions: ${{ inputs.minecraft }}
+          retry-attempts: 1
+          curseforge-id: '1445271'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          curseforge-dependencies: |
+            223794(required)
+            1143614(required)
+            266515(required)
+            904394(required)
+            287342(required)
+          github-token: ${{ inputs.github_release && secrets.GITHUB_TOKEN || '' }}
+          github-tag: mc${{ inputs.minecraft }}-v${{ needs.build.outputs.version }}
+          github-commitish: ${{ needs.build.outputs.commit }}
