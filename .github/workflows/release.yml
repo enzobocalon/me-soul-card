@@ -47,6 +47,7 @@ jobs:
       commit: ${{ steps.meta.outputs.commit }}
       version: ${{ steps.meta.outputs.version }}
       loader: ${{ steps.target.outputs.loader }}
+      jar_name: ${{ steps.jar.outputs.filename }}
     steps:
       - name: Select source branch
         id: target
@@ -131,6 +132,7 @@ jobs:
                   raise SystemExit(f"Unexpected version in JAR: {mod['version']}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print(f"path={jars[0]}", file=out)
+              print(f"filename={jars[0].name}", file=out)
       - uses: actions/upload-artifact@v4
         with:
           name: jar-${{ inputs.minecraft }}
@@ -162,6 +164,7 @@ jobs:
       - uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           files: release/*.jar
+          curseforge-name: ${{ needs.build.outputs.jar_name }}
           name: "ME Soul Card ${{ needs.build.outputs.version }} (MC ${{ inputs.minecraft }})"
           version: mc${{ inputs.minecraft }}-v${{ needs.build.outputs.version }}
           version-type: ${{ inputs.channel }}
