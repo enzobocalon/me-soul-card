@@ -15,6 +15,7 @@ import com.mesoulcard.common.interfaces.IPatternProviderSoulSlotMenu;
 import com.mesoulcard.common.interfaces.IUpgradableMenu;
 import com.mesoulcard.core.ModConstants;
 import com.mesoulcard.core.Registration;
+import com.mesoulcard.helper.ModCompatHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -54,7 +55,9 @@ public abstract class PatternProviderCompatMenuMixin extends AEBaseMenu
     @Inject(method = "<init>(Lnet/minecraft/world/inventory/MenuType;ILnet/minecraft/world/entity/player/Inventory;Lappeng/helpers/patternprovider/PatternProviderLogicHost;)V", at = @At("TAIL"))
     private void meSoulCard$addSoulSlot(MenuType<?> menuType, int id, Inventory playerInventory, PatternProviderLogicHost host,
             CallbackInfo ci) {
-        this.meSoulCard$toolbox = new ToolboxMenu(this);
+        if (!ModCompatHelper.hasCompatModsLoaded()) {
+            this.meSoulCard$toolbox = new ToolboxMenu(this);
+        }
         if (!(host instanceof AEBasePart)) {
             return;
         }
@@ -72,7 +75,7 @@ public abstract class PatternProviderCompatMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public ToolboxMenu getToolbox() {
+    public ToolboxMenu meSoulCard$getToolbox() {
         return this.meSoulCard$toolbox;
     }
 

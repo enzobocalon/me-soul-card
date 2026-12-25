@@ -60,11 +60,16 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public String getRefMapperConfig() {
-        return "";
+        return null;
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        // Applied Flux and AdvancedAE supply these implementations together.
+        if (mixinClassName.endsWith("PatternProviderLogicHostMixin") && isModLoaded("appflux")) {
+            return false;
+        }
+
         if (COMPAT_MIXINS.containsKey(mixinClassName)) {
             return COMPAT_MIXINS.get(mixinClassName).stream().allMatch(this::isModLoaded);
         }

@@ -7,6 +7,7 @@ import appeng.parts.automation.UpgradeablePart;
 import com.mesoulcard.common.SoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributor;
 import com.mesoulcard.common.interfaces.ISoulDistributorAccessor;
+import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.PatternProviderMixinHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +31,7 @@ public abstract class IOBusPartMixin extends UpgradeablePart implements ISoulDis
     @Inject(method = "<init>", at = @At("TAIL"))
     public void IOBusPart(TickRates tickRates, Set<?> supportedKeyTypes, IPartItem<?> partItem, CallbackInfo ci) {
         this.meSoulCard$distributor = new SoulDistributor(this.getMainNode(),
-                () -> this.getUpgrades().isInstalled(com.mesoulcard.core.Registration.SOUL_CARD.get()),
+                () -> this.getUpgrades().isInstalled(Registration.SOUL_CARD.get()),
                 this);
         this.getMainNode().addService(ISoulDistributor.class, this.meSoulCard$distributor);
     }

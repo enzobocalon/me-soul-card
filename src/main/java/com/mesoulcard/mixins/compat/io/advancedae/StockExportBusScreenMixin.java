@@ -3,7 +3,6 @@ package com.mesoulcard.mixins.compat.io.advancedae;
 import appeng.client.gui.implementations.UpgradeableScreen;
 import appeng.client.gui.style.ScreenStyle;
 import com.mesoulcard.common.interfaces.ISoulSurgeScreenAccessor;
-import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.SoulSurgeScreenHelper;
 import com.mesoulcard.widgets.SoulSurgeButton;
 import net.minecraft.network.chat.Component;
@@ -56,6 +55,6 @@ public abstract class StockExportBusScreenMixin extends UpgradeableScreen<StockE
 
     @Override
     public boolean mesoulcard$hasUpgradeInstalled(ItemLike upgrade) {
-        return this.menu.hasUpgrade(Registration.SOUL_CARD.get());
+        return this.menu.hasUpgrade(upgrade);
     }
 }

@@ -7,6 +7,7 @@ import appeng.menu.SlotSemantics;
 import appeng.menu.ToolboxMenu;
 import appeng.menu.slot.RestrictedInputSlot;
 import appeng.parts.AEBasePart;
+import com.mesoulcard.common.AccelerationStatus;
 import com.mesoulcard.common.interfaces.IAccelerationReceiver;
 import com.mesoulcard.common.interfaces.IPatternProviderSoulSlotHost;
 import com.mesoulcard.common.interfaces.IPatternProviderSoulSlotMenu;
@@ -40,7 +41,7 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     private int meSoulCard$clientMultiplier = 1;
 
     @Unique
-    private boolean meSoulCard$clientLock = false;
+    private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
 
     @Unique
     private Slot meSoulCard$soulUpgradeSlot; // slot UI layer
@@ -104,9 +105,9 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
      * Receive from server in client
      */
     @Override
-    public void meSoulCard$receiveClientSync(int multiplier, boolean locked) {
+    public void meSoulCard$receiveClientSync(int multiplier, AccelerationStatus status) {
         this.meSoulCard$clientMultiplier = multiplier;
-        this.meSoulCard$clientLock = locked;
+        this.meSoulCard$clientStatus = status;
     }
 
     @Override
@@ -115,8 +116,8 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     }
 
     @Override
-    public boolean meSoulCard$getClientLockStatus() {
-        return this.meSoulCard$clientLock;
+    public AccelerationStatus meSoulCard$getClientStatus() {
+        return this.meSoulCard$clientStatus;
     }
 
     @Override
@@ -129,8 +130,14 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
         return this.meSoulCard$soulUpgradeSlot != null && this.meSoulCard$getSoulUpgradeInventory() != null;
     }
 
-    @Override
+    // AdvancedAE implements Applied Flux's IUpgradableMenu but omits this method.
+    @Unique
     public ToolboxMenu getToolbox() {
+        return this.meSoulCard$toolbox;
+    }
+
+    @Override
+    public ToolboxMenu meSoulCard$getToolbox() {
         return this.meSoulCard$toolbox;
     }
 

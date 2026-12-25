@@ -42,7 +42,7 @@ public class InterfaceLogicMixin implements IUpgradeableObject, ISoulDistributor
 
     @Unique
     private void meSoulCard$initDistributor(InterfaceLogicHost host) {
-        if (host instanceof AEBasePart part) {
+        if (this.meSoulCard$distributor == null && host instanceof AEBasePart part) {
             this.meSoulCard$distributor = new SoulDistributor(this.mainNode,
                     () -> getUpgrades().isInstalled(Registration.SOUL_CARD.get()),
                     part);

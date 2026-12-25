@@ -27,9 +27,6 @@ on:
         type: choice
         options: [release, beta, alpha]
         default: release
-      changelog:
-        description: Release notes (required for publishing)
-        type: string
       github_release:
         description: Also create a GitHub release when publishing
         type: boolean
@@ -72,7 +69,6 @@ jobs:
           MC: ${{ inputs.minecraft }}
           VERSION: ${{ inputs.version }}
           DEST: ${{ inputs.destination }}
-          NOTES: ${{ inputs.changelog }}
         run: |
           case "$DEST" in
             build|curseforge) ;;
@@ -84,7 +80,10 @@ jobs:
           fi
           [[ "$VERSION" =~ ^[0-9][0-9A-Za-z.+_-]{0,63}$ && "$VERSION" != *..* && "$VERSION" != *. ]]
           if [[ "$DEST" != build ]]; then
-            [[ "$NOTES" =~ [^[:space:]] ]] || { echo "::error::Enter release notes before publishing"; exit 1; }
+            if ! grep -q '[^[:space:]]' RELEASE_NOTES.md; then
+              echo "::error::Fill in RELEASE_NOTES.md on the selected Minecraft branch before publishing."
+              exit 1
+            fi
             if git show-ref --verify --quiet "refs/tags/mc$MC-v$VERSION"; then
               echo "::error::Tag mc$MC-v$VERSION already exists"
               exit 1
@@ -92,6 +91,13 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Save release notes from the selected branch
+        if: inputs.destination != 'build'
+        uses: actions/upload-artifact@v4
+        with:
+          name: notes-${{ inputs.minecraft }}
+          path: RELEASE_NOTES.md
+          if-no-files-found: error
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -141,6 +147,11 @@ jobs:
         with:
           name: jar-${{ inputs.minecraft }}
           path: release
+      - name: Download release notes
+        uses: actions/download-artifact@v4
+        with:
+          name: notes-${{ inputs.minecraft }}
+          path: release
       - name: Verify credentials
         env:
           DEST: ${{ inputs.destination }}
@@ -153,7 +164,7 @@ jobs:
           name: "ME Soul Card ${{ needs.build.outputs.version }} (MC ${{ inputs.minecraft }})"
           version: mc${{ inputs.minecraft }}-v${{ needs.build.outputs.version }}
           version-type: ${{ inputs.channel }}
-          changelog: ${{ inputs.changelog }}
+          changelog-file: release/RELEASE_NOTES.md
           loaders: ${{ needs.build.outputs.loader }}
           game-versions: ${{ inputs.minecraft }}
           retry-attempts: 1

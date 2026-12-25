@@ -5,7 +5,7 @@ import appeng.menu.ToolboxMenu;
 import net.minecraft.world.level.ItemLike;
 
 public interface IUpgradableMenu {
-    ToolboxMenu getToolbox();
+    ToolboxMenu meSoulCard$getToolbox();
 
     boolean meSoulCard$hasUpgrade(ItemLike upgradeCard);
 

@@ -6,6 +6,7 @@ import appeng.menu.AEBaseMenu;
 import appeng.menu.implementations.PatternProviderMenu;
 import com.mesoulcard.common.interfaces.IAccelerationReceiver;
 import com.mesoulcard.helper.AccelerationMenuHelper;
+import com.mesoulcard.common.AccelerationStatus;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -24,7 +25,7 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
     private int meSoulCard$clientMultiplier = 1;
 
     @Unique
-    private boolean meSoulCard$clientLock = false;
+    private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
 
     public PatternProviderMenuMixin(MenuType<?> menuType, int id, Inventory playerInventory,
                                     PatternProviderLogicHost host) {
@@ -65,9 +66,9 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
      * Receive from server in client
      * */
     @Override
-    public void meSoulCard$receiveClientSync(int multiplier, boolean locked) {
+    public void meSoulCard$receiveClientSync(int multiplier, AccelerationStatus status) {
         this.meSoulCard$clientMultiplier = multiplier;
-        this.meSoulCard$clientLock = locked;
+        this.meSoulCard$clientStatus = status;
     }
 
     @Override
@@ -76,8 +77,8 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
     }
 
     @Override
-    public boolean meSoulCard$getClientLockStatus() {
-        return this.meSoulCard$clientLock;
+    public AccelerationStatus meSoulCard$getClientStatus() {
+        return this.meSoulCard$clientStatus;
     }
 
 }
