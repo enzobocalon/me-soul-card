@@ -25,7 +25,7 @@ public class SoulAccelerationHelper {
     );
 
     public static boolean accelerate(Level level, BlockPos pos, BlockState state, int ACCELERATION_MULTIPLIER) {
-        if (!canAccelerateTarget(level, pos, state))
+        if (!isAllowedBlock(level, pos, state))
             return false;
 
         BlockEntity targetingTile = level.getBlockEntity(pos);
@@ -43,9 +43,9 @@ public class SoulAccelerationHelper {
                 }
                 return true;
             }
-        } else if (level instanceof ServerLevel serverLevel) {
+        } else if (state.isRandomlyTicking() && level instanceof ServerLevel serverLevel) {
             if (serverLevel.random.nextDouble() < ConfigSoulSurge.RANDOM_TICK_ACCELERATION_CHANCE) {
-                for (int i = 0; i < (ACCELERATION_MULTIPLIER * ConfigSoulSurge.ACCELERATION_TICK); i++) {
+                for (int i = 0; i < (ACCELERATION_MULTIPLIER * ConfigSoulSurge.BLOCK_ACCELERATION_TICK); i++) {
                     state.randomTick(serverLevel, pos, serverLevel.random);
                 }
             }
@@ -55,21 +55,22 @@ public class SoulAccelerationHelper {
     }
 
     public static boolean canAccelerateTarget(Level level, BlockPos pos, BlockState state) {
-        if (!level.isLoaded(pos)) {
+        if (!isAllowedBlock(level, pos, state)) {
             return false;
         }
 
-        if (state.is(Blocks.AIR) || state.is(SoulTags.Blocks.CANT_ACCELERATE)
-                || state.is(SoulTags.Blocks.FORGE_CANT_ACCELERATE)) {
-            return false;
+        var target = level.getBlockEntity(pos);
+        if (target == null) {
+            return state.isRandomlyTicking();
         }
 
-        BlockEntity targetingTile = level.getBlockEntity(pos);
-        if (targetingTile != null) {
-            return !isAENetworkTarget(targetingTile, state);
-        }
+        return !isAENetworkTarget(target, state) && state.getTicker(level, target.getType()) != null;
+    }
 
-        return state.isRandomlyTicking();
+    private static boolean isAllowedBlock(Level level, BlockPos pos, BlockState state) {
+        return level.isLoaded(pos) && !state.is(Blocks.AIR)
+                && !state.is(SoulTags.Blocks.CANT_ACCELERATE)
+                && !state.is(SoulTags.Blocks.FORGE_CANT_ACCELERATE);
     }
 
     private static boolean isAENetworkTarget(BlockEntity blockEntity, BlockState state) {
