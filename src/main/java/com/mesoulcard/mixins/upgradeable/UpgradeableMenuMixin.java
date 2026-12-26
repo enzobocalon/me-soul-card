@@ -5,6 +5,7 @@ import appeng.menu.implementations.UpgradeableMenu;
 import com.mesoulcard.common.interfaces.IAccelerationReceiver;
 import com.mesoulcard.helper.AccelerationMenuHelper;
 import com.mesoulcard.common.AccelerationStatus;
+import com.mesoulcard.network.payloads.SyncAccelerationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -23,16 +24,17 @@ public abstract class UpgradeableMenuMixin extends AEBaseMenu implements IAccele
     @Unique
     private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
 
+    @Unique
+    private SyncAccelerationPacket meSoulCard$lastSent;
+
     public UpgradeableMenuMixin(MenuType<?> menuType, int id, Inventory playerInventory, Object host) {
         super(menuType, id, playerInventory, host);
     }
 
     @Inject(method = "broadcastChanges", at = @At("TAIL"))
     private void broadcastChanges(CallbackInfo ci) {
-        if (!this.getPlayer().level().isClientSide) {
-            if (this.getPlayer() instanceof ServerPlayer serverPlayer) {
-                this.meSoulCard$syncClientState(serverPlayer);
-            }
+        if (getPlayer() instanceof ServerPlayer player && player.containerMenu == this) {
+            meSoulCard$syncClientState(player);
         }
     }
 
@@ -48,7 +50,8 @@ public abstract class UpgradeableMenuMixin extends AEBaseMenu implements IAccele
     @Override
     @Unique
     public void meSoulCard$syncClientState(ServerPlayer player) {
-        AccelerationMenuHelper.syncClientState(player, null, this.getActionHost());
+        meSoulCard$lastSent = AccelerationMenuHelper.syncClientState(
+                player, null, getActionHost(), meSoulCard$lastSent);
     }
 
     /*

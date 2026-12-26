@@ -7,6 +7,7 @@ import appeng.menu.implementations.PatternProviderMenu;
 import com.mesoulcard.common.interfaces.IAccelerationReceiver;
 import com.mesoulcard.helper.AccelerationMenuHelper;
 import com.mesoulcard.common.AccelerationStatus;
+import com.mesoulcard.network.payloads.SyncAccelerationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -27,6 +28,9 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
     @Unique
     private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
 
+    @Unique
+    private SyncAccelerationPacket meSoulCard$lastSent;
+
     public PatternProviderMenuMixin(MenuType<?> menuType, int id, Inventory playerInventory,
                                     PatternProviderLogicHost host) {
         super(menuType, id, playerInventory, host);
@@ -38,10 +42,8 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
 
     @Inject(method = "broadcastChanges", at = @At("TAIL"))
     private void broadcastChanges(CallbackInfo ci) {
-        if (!this.getPlayer().level().isClientSide()) {
-            if (this.getPlayer() instanceof ServerPlayer serverPlayer) {
-                this.meSoulCard$syncClientState(serverPlayer);
-            }
+        if (getPlayer() instanceof ServerPlayer player && player.containerMenu == this) {
+            meSoulCard$syncClientState(player);
         }
     }
 
@@ -58,7 +60,8 @@ public class PatternProviderMenuMixin extends AEBaseMenu implements IAcceleratio
     @Override
     @Unique
     public void meSoulCard$syncClientState(ServerPlayer player) {
-        AccelerationMenuHelper.syncClientState(player, this.logic, this.getActionHost());
+        meSoulCard$lastSent = AccelerationMenuHelper.syncClientState(
+                player, this.logic, getActionHost(), meSoulCard$lastSent);
     }
 
 

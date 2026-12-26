@@ -22,12 +22,19 @@ public final class AccelerationMenuHelper {
         }
     }
 
-    public static void syncClientState(ServerPlayer player, @Nullable Object logic, @Nullable Object host) {
+    public static SyncAccelerationPacket syncClientState(ServerPlayer player, @Nullable Object logic,
+            @Nullable Object host, @Nullable SyncAccelerationPacket lastSent) {
         var distributor = resolveDistributor(logic, host);
-        var packet = distributor == null
-                ? new SyncAccelerationPacket(1, AccelerationStatus.OFFLINE)
-                : new SyncAccelerationPacket(distributor.getAccelerationMultiplier(), distributor.getStatus());
+        int multiplier = distributor != null ? distributor.getAccelerationMultiplier() : 1;
+        var status = distributor != null ? distributor.getStatus() : AccelerationStatus.OFFLINE;
+
+        if (lastSent != null && lastSent.value() == multiplier && lastSent.status() == status) {
+            return lastSent;
+        }
+
+        var packet = new SyncAccelerationPacket(multiplier, status);
         PacketDistributor.sendToPlayer(player, packet);
+        return packet;
     }
 
     @Nullable
