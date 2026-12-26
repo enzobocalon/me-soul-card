@@ -16,6 +16,7 @@ import com.mesoulcard.core.Registration;
 import com.mesoulcard.helper.AccelerationMenuHelper;
 import java.util.List;
 import com.mesoulcard.common.AccelerationStatus;
+import com.mesoulcard.network.payloads.SyncAccelerationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -42,6 +43,9 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
 
     @Unique
     private AccelerationStatus meSoulCard$clientStatus = AccelerationStatus.IDLE;
+
+    @Unique
+    private SyncAccelerationPacket meSoulCard$lastSent;
 
     @Unique
     private Slot meSoulCard$soulUpgradeSlot; // slot UI layer
@@ -81,10 +85,8 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
 
     @Inject(method = "broadcastChanges", at = @At("TAIL"))
     private void broadcastChanges(CallbackInfo ci) {
-        if (!this.getPlayer().level().isClientSide()) {
-            if (this.getPlayer() instanceof ServerPlayer serverPlayer) {
-                this.meSoulCard$syncClientState(serverPlayer);
-            }
+        if (getPlayer() instanceof ServerPlayer player && player.containerMenu == this) {
+            meSoulCard$syncClientState(player);
         }
     }
 
@@ -100,7 +102,8 @@ public class AdvPatternProviderMenuMixin extends AEBaseMenu
     @Override
     @Unique
     public void meSoulCard$syncClientState(ServerPlayer player) {
-        AccelerationMenuHelper.syncClientState(player, this.logic, this.getActionHost());
+        meSoulCard$lastSent = AccelerationMenuHelper.syncClientState(
+                player, this.logic, getActionHost(), meSoulCard$lastSent);
     }
 
     /*
